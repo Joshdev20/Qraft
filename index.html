@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5"/>
+  <meta name="theme-color" content="#0a0a0f" id="themeColor"/>
+  <title>Qraft — Free Enterprise QR Studio</title>
+  
+  <!-- External Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          screens: { 'xs': '480px', 'sm': '640px', 'md': '768px', 'lg': '1024px', 'xl': '1280px', '2xl': '1536px' },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease-out both',
+            'fade-in': 'fadeIn 0.8s ease-out both',
+            'slide-right': 'slideRight 0.5s ease-out both',
+            'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+            fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+            slideRight: { '0%': { opacity: 0, transform: 'translateX(-20px)' }, '100%': { opacity: 1, transform: 'translateX(0)' } },
+            pulseSoft: { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.6 } },
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- QR Libraries -->
+  <script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="grid-bg"></div>
+
+  <!-- HEADER -->
+  <header class="relative z-30 border-b safe-top glass-strong" style="border-color: var(--border-subtle)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 animate-fade-in min-w-0">
+        <div class="relative shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 via-blue-500 to-pink-500 flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-qrcode text-white text-lg"></i>
+          </div>
+          <div class="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 animate-pulse-soft" style="border-color: var(--bg-base)"></div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight truncate">Qraft<span class="gradient-text">.</span></h1>
+          <p class="text-[9px] sm:text-[10px] uppercase tracking-widest -mt-0.5 truncate" style="color: var(--text-muted)">Free QR Studio</p>
+        </div>
+      </div>
+      <nav class="hide-mobile items-center gap-1 animate-fade-in">
+        <button class="px-3 lg:px-4 py-2 text-sm transition rounded-lg hover:opacity-80" style="color: var(--text-secondary)"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Studio</button>
+        <button class="px-3 lg:px-4 py-2 text-sm transition rounded-lg hover:opacity-80" style="color: var(--text-secondary)"><i class="fa-solid fa-qrcode mr-2"></i>Scanner</button>
+        <button class="px-3 lg:px-4 py-2 text-sm transition rounded-lg hover:opacity-80" style="color: var(--text-secondary)"><i class="fa-solid fa-clock-rotate-left mr-2"></i>History</button>
+      </nav>
+      <div class="flex items-center gap-2 animate-fade-in">
+        <button id="themeToggle" class="w-10 h-10 rounded-lg glass flex items-center justify-center hover:opacity-80 transition touch-target" title="Toggle theme">
+          <i id="themeIcon" class="fa-solid fa-sun text-amber-400"></i>
+        </button>
+        <button id="menuBtn" class="lg:hidden w-10 h-10 rounded-lg glass flex items-center justify-center hover:opacity-80 transition touch-target">
+          <i class="fa-solid fa-bars" style="color: var(--text-secondary)"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <div id="mobileBackdrop" class="mobile-backdrop fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"></div>
+  <aside id="mobileMenu" class="mobile-menu fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm border-l lg:hidden overflow-y-auto safe-top safe-bottom" style="background: var(--bg-base); border-color: var(--border-subtle)">
+    <div class="p-5">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 via-blue-500 to-pink-500 flex items-center justify-center">
+            <i class="fa-solid fa-qrcode text-white"></i>
+          </div>
+          <div>
+            <h2 class="font-bold">Menu</h2>
+            <p class="text-xs" style="color: var(--text-muted)">Navigation</p>
+          </div>
+        </div>
+        <button id="closeMenu" class="w-10 h-10 rounded-lg glass flex items-center justify-center touch-target">
+          <i class="fa-solid fa-xmark" style="color: var(--text-secondary)"></i>
+        </button>
+      </div>
+      <nav class="space-y-1">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg border" style="background: rgba(var(--accent),0.1); border-color: rgba(var(--accent),0.3)">
+          <i class="fa-solid fa-wand-magic-sparkles w-5" style="color: rgb(var(--accent))"></i><span class="font-medium">Studio</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:opacity-80 transition" style="color: var(--text-secondary)">
+          <i class="fa-solid fa-qrcode w-5"></i><span>QR Scanner</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:opacity-80 transition" style="color: var(--text-secondary)">
+          <i class="fa-solid fa-clock-rotate-left w-5"></i><span>History</span>
+        </a>
+        <a href="#coffee" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:opacity-80 transition" style="color: var(--text-secondary)">
+          <i class="fa-solid fa-mug-hot w-5"></i><span>Support</span>
+        </a>
+      </nav>
+      <div class="mt-6 pt-6 border-t" style="border-color: var(--border-subtle)">
+        <p class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-muted)">Developer</p>
+        <div class="glass rounded-xl p-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-white font-bold">JP</div>
+            <div class="min-w-0">
+              <p class="font-semibold truncate">Joshua Patrick</p>
+              <p class="text-xs truncate" style="color: var(--text-muted)">Fullstack Developer</p>
+            </div>
+          </div>
+          <a href="https://wa.me/2347068750384" target="_blank" rel="noopener" class="whatsapp-btn mt-3 w-full py-2.5 rounded-lg text-white text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-lg"></i>Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- HERO STATS -->
+  <section class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-2 sm:pb-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 animate-fade-up">
+      <div class="glass rounded-xl p-3 sm:p-4 gradient-border">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(var(--accent),0.15)">
+            <i class="fa-solid fa-bolt" style="color: rgb(var(--accent))"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider" style="color: var(--text-muted)">Engine</div>
+            <div class="text-xs sm:text-sm font-semibold truncate">Real-time</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass rounded-xl p-3 sm:p-4 gradient-border">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(var(--accent-2),0.15)">
+            <i class="fa-solid fa-shield-halved" style="color: rgb(var(--accent-2))"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider" style="color: var(--text-muted)">Privacy</div>
+            <div class="text-xs sm:text-sm font-semibold truncate">100% Local</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass rounded-xl p-3 sm:p-4 gradient-border">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(var(--accent-3),0.15)">
+            <i class="fa-solid fa-infinity" style="color: rgb(var(--accent-3))"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider" style="color: var(--text-muted)">Generations</div>
+            <div class="text-xs sm:text-sm font-semibold stat-number" id="genCount">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass rounded-xl p-3 sm:p-4 gradient-border">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(16,185,129,0.15)">
+            <i class="fa-solid fa-cloud-arrow-down text-emerald-400"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider" style="color: var(--text-muted)">Formats</div>
+            <div class="text-xs sm:text-sm font-semibold truncate">PNG / SVG</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN STUDIO -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+    <div class="glass-strong rounded-2xl p-3 sm:p-4 gradient-border mb-4 sm:mb-6 animate-fade-up">
+      <div class="flex items-center gap-1 sm:gap-2">
+        <div class="step-dot active" data-step="1">1</div>
+        <div class="step-line"></div>
+        <div class="step-dot inactive" data-step="2">2</div>
+        <div class="step-line"></div>
+        <div class="step-dot inactive" data-step="3">3</div>
+        <div class="step-line"></div>
+        <div class="step-dot inactive" data-step="4">4</div>
+        <div class="step-line hide-mobile"></div>
+        <div class="step-dot inactive hide-mobile" data-step="5">5</div>
+      </div>
+      <div class="flex items-center justify-between mt-2 text-[10px] sm:text-xs" style="color: var(--text-muted)">
+        <span>Type</span><span class="hide-mobile">Content</span><span>Style</span><span class="hide-mobile">Logo</span><span>Export</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-4 sm:gap-6">
+      <!-- LEFT: CONTROLS -->
+      <section class="space-y-4 sm:space-y-6 animate-slide-right" id="controlsSection">
+        <!-- DATA TYPE TABS -->
+        <div class="glass-strong rounded-2xl p-4 sm:p-5 gradient-border">
+          <button class="collapse-toggle w-full flex items-center justify-between mb-3 sm:mb-4" data-target="section-type">
+            <div class="text-left">
+              <h2 class="text-sm sm:text-base font-bold flex items-center gap-2"><i class="fa-solid fa-layer-group" style="color: rgb(var(--accent))"></i>Data Type</h2>
+              <p class="text-[11px] sm:text-xs mt-0.5" style="color: var(--text-muted)">Choose what your QR code will contain</p>
+            </div>
+            <i class="fa-solid fa-chevron-down collapse-icon text-xs" style="color: var(--text-muted)"></i>
+          </button>
+          <div id="section-type" class="collapsible-content">
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2" id="typeTabs">
+              <button class="tab-btn active glass rounded-lg p-2 sm:p-3 text-center" data-type="url"><i class="fa-solid fa-link text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">URL</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="text"><i class="fa-solid fa-font text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">Text</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="email"><i class="fa-solid fa-envelope text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">Email</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="phone"><i class="fa-solid fa-phone text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">Phone</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="sms"><i class="fa-solid fa-comment-sms text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">SMS</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="wifi"><i class="fa-solid fa-wifi text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">WiFi</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="vcard"><i class="fa-solid fa-address-card text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">vCard</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="event"><i class="fa-solid fa-calendar text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">Event</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="location"><i class="fa-solid fa-location-dot text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">Location</span></button>
+              <button class="tab-btn glass rounded-lg p-2 sm:p-3 text-center" data-type="upi"><i class="fa-solid fa-indian-rupee-sign text-base sm:text-lg mb-1 block"></i><span class="text-[10px] sm:text-[11px] font-medium">UPI</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DATA INPUT -->
+        <div class="glass-strong rounded-2xl p-4 sm:p-5 gradient-border">
+          <button class="collapse-toggle w-full flex items-center justify-between mb-3 sm:mb-4" data-target="section-content">
+            <div class="text-left">
+              <h2 class="text-sm sm:text-base font-bold flex items-center gap-2"><i class="fa-solid fa-pen-to-square" style="color: rgb(var(--accent-2))"></i>Content</h2>
+              <p class="text-[11px] sm:text-xs mt-0.5" style="color: var(--text-muted)">Enter the information to encode</p>
+            </div>
+            <i class="fa-solid fa-chevron-down collapse-icon text-xs" style="color: var(--text-muted)"></i>
+          </button>
+          <div id="section-content" class="collapsible-content"><div id="inputArea"></div></div>
+        </div>
+
+        <!-- STYLE CUSTOMIZATION -->
+        <div class="glass-strong rounded-2xl p-4 sm:p-5 gradient-border">
+          <button class="collapse-toggle w-full flex items-center justify-between mb-3 sm:mb-4" data-target="section-style">
+            <div class="text-left">
+              <h2 class="text-sm sm:text-base font-bold flex items-center gap-2"><i class="fa-solid fa-palette" style="color: rgb(var(--accent-3))"></i>Style</h2>
+              <p class="text-[11px] sm:text-xs mt-0.5" style="color: var(--text-muted)">Customize the visual appearance</p>
+            </div>
+            <i class="fa-solid fa-chevron-down collapse-icon text-xs" style="color: var(--text-muted)"></i>
+          </button>
+          <div id="section-style" class="collapsible-content">
+            <div class="grid grid-cols-1 xs:grid-cols-2 gap-3 mb-5">
+              <div>
+                <label class="text-xs mb-2 block font-medium" style="color: var(--text-secondary)">Foreground</label>
+                <div class="flex items-center gap-2 p-2 rounded-lg border" style="background: var(--input-bg); border-color: var(--border-subtle)">
+                  <input type="color" id="fgColor" value="#ffffff" class="w-11 h-11 rounded-md cursor-pointer shrink-0"/>
+                  <input type="text" id="fgHex" value="#ffffff" class="flex-1 bg-transparent text-sm font-mono outline-none min-w-0"/>
+                </div>
+              </div>
+              <div>
+                <label class="text-xs mb-2 block font-medium" style="color: var(--text-secondary)">Background</label>
+                <div class="flex items-center gap-2 p-2 rounded-lg border" style="background: var(--input-bg); border-color: var(--border-subtle)">
+                  <input type="color" id="bgColor" value="#0a0a0f" class="w-11 h-11 rounded-md cursor-pointer shrink-0"/>
+                  <input type="text" id="bgHex" value="#0a0a0f" class="flex-1 bg-transparent text-sm font-mono outline-none min-w-0"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-5 p-3 rounded-xl border" style="background: var(--input-bg); border-color: var(--border-subtle)">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-medium" style="color: var(--text-secondary)">Gradient Foreground</label>
+                <input type="checkbox" id="useGradient" class="accent-violet-500 w-5 h-5"/>
+              </div>
+              <div id="gradientControls" class="hidden space-y-2 mt-3">
+                <div class="flex items-center gap-2">
+                  <input type="color" id="gradColor2" value="#3b82f6" class="w-10 h-10 rounded-md cursor-pointer shrink-0"/>
+                  <input type="text" id="gradHex2" value="#3b82f6" class="flex-1 bg-transparent text-sm font-mono outline-none min-w-0 p-2 rounded-md border" style="border-color: var(--border-subtle)"/>
+                </div>
+                <select id="gradType" class="w-full px-3 py-2 rounded-lg text-sm">
+                  <option value="linear">Linear</option>
+                  <option value="radial">Radial</option>
+                </select>
+                <input type="range" id="gradRotation" min="0" max="360" value="135"/>
+                <p class="text-[10px] text-center" style="color: var(--text-muted)">Rotation: <span id="gradRotLabel">135°</span></p>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <label class="text-xs mb-2 block font-medium" style="color: var(--text-secondary)">Preset Palettes</label>
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 -mx-1 px-1" id="palettes">
+                <button data-fg="#ffffff" data-bg="#0a0a0f" class="chip shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs" style="background: var(--chip-bg); border-color: var(--border-subtle)"><span class="w-3 h-3 rounded-full" style="background:#fff"></span><span class="w-3 h-3 rounded-full" style="background:#0a0a0f"></span>Midnight</button>
+                <button data-fg="#000000" data-bg="#ffffff" class="chip shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs" style="background: var(--chip-bg); border-color: var(--border-subtle)"><span class="w-3 h-3 rounded-full border" style="background:#000; border-color: var(--border-subtle)"></span><span class="w-3 h-3 rounded-full" style="background:#fff"></span>Classic</button>
+                <button data-fg="#8b5cf6" data-bg="#1e1b4b" class="chip shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs" style="background: var(--chip-bg); border-color: var(--border-subtle)"><span class="w-3 h-3 rounded-full" style="background:#8b5cf6"></span><span class="w-3 h-3 rounded-full" style="background:#1e1b4b"></span>Violet</button>
+                <button data-fg="#10b981" data-bg="#022c22" class="chip shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs" style="background: var(--chip-bg); border-color: var(--border-subtle)"><span class="w-3 h-3 rounded-full" style="background:#10b981"></span><span class="w-3 h-3 rounded-full" style="background:#022c22"></span>Emerald</button>
+                <button data-fg="#f43f5e" data-bg="#1c0a14" class="chip shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs" style="background: var(--chip-bg); border-color: var(--border-subtle)"><span class="w-3 h-3 rounded-full" style="background:#f43f5e"></span><span class="w-3 h-3 rounded-full" style="background:#1c0a14"></span>Rose</button>
+                <button data-fg="#f59e0b" data-bg="#1c1208" class="chip shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs" style="background: var(--chip-bg); border-color: var(--border-subtle)"><span class="w-3 h-3 rounded-full" style="background:#f59e0b"></span><span class="w-3 h-3 rounded-full" style="background:#1c1208"></span>Amber</button>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <label class="text-xs mb-2 block font-medium" style="color: var(--text-secondary)">Dot Style</label>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="dotStyles">
+                <button data-style="square" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1 active"><div class="w-6 h-6" style="background: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Square</span></button>
+                <button data-style="dots" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1"><div class="w-6 h-6 rounded-full" style="background: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Dots</span></button>
+                <button data-style="rounded" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1"><div class="w-6 h-6 rounded-md" style="background: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Rounded</span></button>
+                <button data-style="extra-rounded" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1"><div class="w-6 h-6 rounded-lg" style="background: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Soft</span></button>
+                <button data-style="classy" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1"><div class="w-6 h-6" style="background: var(--text-primary); clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)"></div><span class="text-[9px] sm:text-[10px]">Classy</span></button>
+                <button data-style="classy-rounded" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1"><div class="w-6 h-6 rounded-tr-lg" style="background: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Classy R</span></button>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <label class="text-xs mb-2 block font-medium" style="color: var(--text-secondary)">Corner Square Style</label>
+              <div class="grid grid-cols-3 gap-2" id="cornerStyles">
+                <button data-style="square" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1 active"><div class="w-6 h-6 border-4" style="border-color: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Square</span></button>
+                <button data-style="dot" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1"><div class="w-6 h-6 border-4 rounded-full" style="border-color: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Dot</span></button>
+                <button data-style="extra-rounded" class="dot-style-btn glass rounded-lg p-2 flex flex-col items-center gap-1"><div class="w-6 h-6 border-4 rounded-lg" style="border-color: var(--text-primary)"></div><span class="text-[9px] sm:text-[10px]">Rounded</span></button>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <label class="text-xs mb-2 block font-medium" style="color: var(--text-secondary)">Frame Style</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="frameStyles">
+                <button data-frame="none" class="dot-style-btn glass rounded-lg p-3 text-center active"><i class="fa-solid fa-ban text-lg mb-1 block" style="color: var(--text-muted)"></i><span class="text-[10px]">None</span></button>
+                <button data-frame="simple" class="dot-style-btn glass rounded-lg p-3 text-center"><i class="fa-solid fa-border-all text-lg mb-1 block" style="color: var(--text-secondary)"></i><span class="text-[10px]">Simple</span></button>
+                <button data-frame="rounded" class="dot-style-btn glass rounded-lg p-3 text-center"><i class="fa-regular fa-square text-lg mb-1 block" style="color: var(--text-secondary)"></i><span class="text-[10px]">Rounded</span></button>
+                <button data-frame="badge" class="dot-style-btn glass rounded-lg p-3 text-center"><i class="fa-solid fa-certificate text-lg mb-1 block" style="color: var(--text-secondary)"></i><span class="text-[10px]">Badge</span></button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xs:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs mb-2 flex justify-between font-medium" style="color: var(--text-secondary)"><span>Error Correction</span><span id="ecLabel" style="color: rgb(var(--accent))">H (30%)</span></label>
+                <select id="ecLevel" class="w-full px-3 py-3 rounded-lg text-base">
+                  <option value="L">L — Low (7%)</option><option value="M">M — Medium (15%)</option><option value="Q">Q — Quartile (25%)</option><option value="H" selected>H — High (30%)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs mb-2 flex justify-between font-medium" style="color: var(--text-secondary)"><span>Size</span><span id="sizeLabel" style="color: rgb(var(--accent))">400px</span></label>
+                <input type="range" id="qrSize" min="200" max="1000" step="50" value="400"/>
+              </div>
+            </div>
+            <div class="mt-4">
+              <label class="text-xs mb-2 flex justify-between font-medium" style="color: var(--text-secondary)"><span>Margin</span><span id="marginLabel" style="color: rgb(var(--accent))">10px</span></label>
+              <input type="range" id="qrMargin" min="0" max="50" step="2" value="10"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOGO -->
+        <div class="glass-strong rounded-2xl p-4 sm:p-5 gradient-border">
+          <button class="collapse-toggle w-full flex items-center justify-between mb-3 sm:mb-4" data-target="section-logo">
+            <div class="text-left">
+              <h2 class="text-sm sm:text-base font-bold flex items-center gap-2"><i class="fa-solid fa-image text-amber-400"></i>Logo Overlay</h2>
+              <p class="text-[11px] sm:text-xs mt-0.5" style="color: var(--text-muted)">Add your brand mark to the center</p>
+            </div>
+            <i class="fa-solid fa-chevron-down collapse-icon text-xs" style="color: var(--text-muted)"></i>
+          </button>
+          <div id="section-logo" class="collapsible-content">
+            <div id="logoUpload" class="logo-upload-area border-2 border-dashed rounded-xl p-5 sm:p-6 text-center cursor-pointer" tabindex="0" role="button" style="border-color: var(--border-subtle)">
+              <input type="file" id="logoFile" accept="image/*" class="hidden"/>
+              <div id="logoPlaceholder">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl sm:text-3xl mb-2" style="color: var(--text-muted)"></i>
+                <p class="text-sm" style="color: var(--text-secondary)">Drop logo here or <span class="font-semibold" style="color: rgb(var(--accent))">browse</span></p>
+                <p class="text-xs mt-1" style="color: var(--text-faint)">PNG, JPG, SVG up to 2MB</p>
+              </div>
+              <div id="logoPreview" class="hidden flex items-center gap-3">
+                <img id="logoImg" class="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-lg p-1 shrink-0" style="background: var(--input-bg)"/>
+                <div class="flex-1 text-left min-w-0">
+                  <p id="logoName" class="text-sm font-medium truncate"></p>
+                  <p id="logoSize" class="text-xs" style="color: var(--text-muted)"></p>
+                </div>
+                <button id="removeLogo" class="w-10 h-10 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 transition shrink-0 touch-target"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="mt-4">
+              <label class="text-xs mb-2 flex justify-between font-medium" style="color: var(--text-secondary)"><span>Logo Size</span><span id="logoSizeLabel" style="color: rgb(var(--accent))">0.35</span></label>
+              <input type="range" id="logoSize" min="0.1" max="0.5" step="0.05" value="0.35"/>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <input type="checkbox" id="logoMargin" checked class="accent-violet-500 w-5 h-5"/>
+              <label for="logoMargin" class="text-xs sm:text-sm" style="color: var(--text-secondary)">Add margin around logo</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCANNER -->
+        <div class="glass-strong rounded-2xl p-4 sm:p-5 gradient-border">
+          <button class="collapse-toggle collapsed w-full flex items-center justify-between mb-3 sm:mb-4" data-target="section-scanner">
+            <div class="text-left">
+              <h2 class="text-sm sm:text-base font-bold flex items-center gap-2"><i class="fa-solid fa-camera text-cyan-400"></i>QR Scanner</h2>
+              <p class="text-[11px] sm:text-xs mt-0.5" style="color: var(--text-muted)">Scan any QR code with your camera</p>
+            </div>
+            <i class="fa-solid fa-chevron-down collapse-icon text-xs" style="color: var(--text-muted)"></i>
+          </button>
+          <div id="section-scanner" class="collapsible-content collapsed">
+            <div id="reader" class="rounded-xl overflow-hidden mb-3"></div>
+            <div class="flex gap-2">
+              <button id="startScan" class="btn-primary flex-1 py-3 rounded-lg font-semibold text-white text-sm touch-target"><span class="flex items-center justify-center gap-2"><i class="fa-solid fa-play"></i>Start Scanner</span></button>
+              <button id="stopScan" class="btn-ghost flex-1 py-3 rounded-lg font-semibold text-sm glass border touch-target hidden" style="border-color: var(--border-subtle)"><span class="flex items-center justify-center gap-2"><i class="fa-solid fa-stop"></i>Stop</span></button>
+            </div>
+            <div id="scanResult" class="hidden mt-3 p-3 rounded-lg border" style="background: var(--input-bg); border-color: var(--border-subtle)">
+              <p class="text-xs font-semibold mb-1" style="color: rgb(var(--accent))"><i class="fa-solid fa-check-circle mr-1"></i>Scanned:</p>
+              <p id="scanResultText" class="text-sm break-all"></p>
+              <button id="useScanResult" class="mt-2 text-xs font-semibold" style="color: rgb(var(--accent))">Use this →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: PREVIEW & ACTIONS -->
+      <section class="space-y-4 sm:space-y-6 animate-fade-up" style="animation-delay:0.1s" id="previewSection">
+        <div class="glass-strong rounded-2xl p-4 sm:p-6 gradient-border lg:sticky lg:top-6">
+          <div class="flex items-center justify-between mb-4 sm:mb-5">
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold flex items-center gap-2"><i class="fa-solid fa-eye text-emerald-400"></i>Live Preview</h2>
+              <p class="text-[11px] sm:text-xs mt-0.5" style="color: var(--text-muted)">Updates in real-time as you customize</p>
+            </div>
+            <span class="flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-semibold" style="background: rgba(16,185,129,0.15); color: #10b981">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-soft"></span>LIVE
+            </span>
+          </div>
+
+          <div class="qr-preview-wrap rounded-2xl p-4 sm:p-8 flex items-center justify-center min-h-[280px] sm:min-h-[320px] border" style="background: linear-gradient(to bottom right, rgba(var(--accent),0.02), transparent); border-color: var(--border-subtle)">
+            <div class="qr-glow"></div>
+            <div class="qr-preview-container">
+              <div id="qrFrame" class="hidden rounded-2xl p-4 sm:p-6">
+                <div id="qrContainer" class="rounded-xl overflow-hidden shadow-2xl w-full aspect-square"></div>
+                <p id="frameLabel" class="text-center text-[10px] sm:text-xs mt-2 font-semibold tracking-wider">SCAN ME</p>
+              </div>
+              <div id="qrContainerNoFrame" class="rounded-xl overflow-hidden shadow-2xl w-full aspect-square"></div>
+            </div>
+          </div>
+
+          <div class="mt-4 sm:mt-5">
+            <p class="text-xs font-medium mb-2" style="color: var(--text-secondary)">Quick Export Presets</p>
+            <div class="grid grid-cols-4 gap-2" id="presets">
+              <button data-size="1080" class="dot-style-btn glass rounded-lg p-2 text-center border" style="border-color: var(--border-subtle)"><i class="fa-brands fa-instagram text-lg mb-1 block" style="color: rgb(var(--accent-3))"></i><span class="text-[9px]">Insta</span></button>
+              <button data-size="1200" class="dot-style-btn glass rounded-lg p-2 text-center border" style="border-color: var(--border-subtle)"><i class="fa-brands fa-facebook text-lg mb-1 block" style="color: rgb(var(--accent-2))"></i><span class="text-[9px]">FB</span></button>
+              <button data-size="800" class="dot-style-btn glass rounded-lg p-2 text-center border" style="border-color: var(--border-subtle)"><i class="fa-solid fa-print text-lg mb-1 block" style="color: rgb(var(--accent))"></i><span class="text-[9px]">Print</span></button>
+              <button data-size="400" class="dot-style-btn glass rounded-lg p-2 text-center border" style="border-color: var(--border-subtle)"><i class="fa-solid fa-mobile-screen text-lg mb-1 block text-emerald-400"></i><span class="text-[9px]">Mobile</span></button>
+            </div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-2 gap-2 sm:gap-3">
+            <button id="downloadPng" class="btn-primary py-3 rounded-xl font-semibold text-white flex items-center justify-center gap-2 touch-target"><span class="flex items-center gap-2 text-sm"><i class="fa-solid fa-file-image"></i><span class="hide-mobile">PNG</span></span></button>
+            <button id="downloadSvg" class="btn-ghost py-3 rounded-xl font-semibold flex items-center justify-center gap-2 touch-target glass border" style="border-color: var(--border-subtle)"><span class="flex items-center gap-2 text-sm"><i class="fa-solid fa-bezier-curve"></i><span class="hide-mobile">SVG</span></span></button>
+          </div>
+          <div class="mt-2 grid grid-cols-3 gap-2">
+            <button id="copyBtn" class="btn-ghost py-2.5 rounded-lg text-xs font-medium glass border flex items-center justify-center gap-1.5 touch-target" style="border-color: var(--border-subtle)"><i class="fa-regular fa-copy"></i><span>Copy</span></button>
+            <button id="shareBtn" class="btn-ghost py-2.5 rounded-lg text-xs font-medium glass border flex items-center justify-center gap-1.5 touch-target" style="border-color: var(--border-subtle)"><i class="fa-solid fa-share-nodes"></i><span>Share</span></button>
+            <button id="saveHistoryBtn" class="btn-ghost py-2.5 rounded-lg text-xs font-medium glass border flex items-center justify-center gap-1.5 touch-target" style="border-color: var(--border-subtle)"><i class="fa-regular fa-bookmark"></i><span>Save</span></button>
+          </div>
+        </div>
+
+        <div class="glass-strong rounded-2xl p-4 sm:p-5 gradient-border">
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-cyan-400"></i>Recent</h2>
+              <p class="text-[11px] sm:text-xs mt-0.5" style="color: var(--text-muted)">Your saved QR codes</p>
+            </div>
+            <button id="clearHistory" class="text-xs px-2 py-1 touch-target" style="color: var(--text-muted)"><i class="fa-solid fa-trash-can mr-1"></i><span class="hide-mobile">Clear</span></button>
+          </div>
+          <div id="historyList" class="space-y-2 max-h-64 overflow-y-auto scrollbar-thin pr-1">
+            <div id="historyEmpty" class="text-center py-6 sm:py-8">
+              <i class="fa-regular fa-folder-open text-2xl sm:text-3xl mb-2" style="color: var(--text-faint)"></i>
+              <p class="text-sm" style="color: var(--text-muted)">No saved QR codes yet</p>
+              <p class="text-xs mt-1" style="color: var(--text-faint)">Click "Save" to add to history</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- BUY ME A COFFEE / SUPPORT -->
+  <section id="coffee" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="coffee-card rounded-3xl p-6 sm:p-10 animate-fade-up">
+      <div class="grid md:grid-cols-2 gap-6 md:gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-4" style="background: rgba(255,182,100,0.2); color: #ffb664">
+            <i class="fa-solid fa-mug-hot"></i>Support the Developer
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold mb-3">Built by Joshua</h2>
+          <p class="text-sm sm:text-base mb-6" style="color: var(--text-secondary)">
+            Qraft is <span class="font-semibold" style="color: rgb(var(--accent))">100% free</span> and always will be. If you find it useful, consider buying me a coffee or sending a gift — it keeps the project alive and growing!
+          </p>
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg shadow-lg">JP</div>
+            <div>
+              <p class="font-bold text-lg">Joshua Patrick</p>
+              <p class="text-xs" style="color: var(--text-muted)">Fullstack Developer</p>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <a href="https://wa.me/2347068750384?text=Hi%20Joshua%2C%20I%20love%20Qraft%21" target="_blank" rel="noopener" class="whatsapp-btn w-full py-4 rounded-xl text-white font-bold flex items-center justify-center gap-3 shadow-lg">
+            <i class="fa-brands fa-whatsapp text-2xl"></i>
+            <div class="text-left">
+              <div class="text-sm font-bold">Chat on WhatsApp</div>
+              <div class="text-xs opacity-90">+234 706 875 0384</div>
+            </div>
+          </a>
+          <button id="giftCardBtn" class="w-full py-4 rounded-xl font-bold flex items-center justify-center gap-3 shadow-lg transition hover:-translate-y-0.5" style="background: linear-gradient(135deg, #ffb664, #ff8c42); color: #1a1625">
+            <i class="fa-solid fa-gift text-2xl"></i>
+            <div class="text-left">
+              <div class="text-sm font-bold">Send a Gift Card</div>
+              <div class="text-xs opacity-80">Show your appreciation</div>
+            </div>
+          </button>
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button class="glass rounded-lg py-2 text-center text-xs font-semibold hover:opacity-80 transition" style="border-color: var(--border-subtle)"><i class="fa-solid fa-mug-hot block mb-1" style="color: #ffb664"></i>Coffee ₦500</button>
+            <button class="glass rounded-lg py-2 text-center text-xs font-semibold hover:opacity-80 transition" style="border-color: var(--border-subtle)"><i class="fa-solid fa-mug-saucer block mb-1" style="color: #ffb664"></i>Lunch ₦2000</button>
+            <button class="glass rounded-lg py-2 text-center text-xs font-semibold hover:opacity-80 transition" style="border-color: var(--border-subtle)"><i class="fa-solid fa-champagne-glasses block mb-1" style="color: #ffb664"></i>Celebrate ₦5000</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <button id="fabPreview" class="fab-preview lg:hidden" aria-label="Jump to preview"><i class="fa-solid fa-eye text-white text-xl"></i></button>
+
+  <footer class="relative z-10 border-t mt-8 sm:mt-12 safe-bottom" style="border-color: var(--border-subtle)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-xs text-center sm:text-left" style="color: var(--text-muted)">© 2026 Qraft Studio — by <span class="font-semibold">Joshua Patrick</span></p>
+      <p class="text-xs" style="color: var(--text-faint)">100% Free • No Ads • No Tracking</p>
+    </div>
+  </footer>
+
+  <div id="giftModal" class="modal-backdrop">
+    <div class="fixed inset-0 z-70 flex items-center justify-center p-4">
+      <div class="glass-strong rounded-2xl p-6 sm:p-8 max-w-md w-full gradient-border" style="background: var(--bg-elevated)">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <h3 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-gift" style="color: #ffb664"></i>Send a Gift</h3>
+            <p class="text-xs mt-1" style="color: var(--text-muted)">Choose your preferred method</p>
+          </div>
+          <button id="closeGiftModal" class="w-9 h-9 rounded-lg glass flex items-center justify-center touch-target"><i class="fa-solid fa-xmark" style="color: var(--text-secondary)"></i></button>
+        </div>
+        <div class="space-y-2">
+          <a href="https://wa.me/2347068750384?text=Hi%20Joshua%2C%20I%27d%20like%20to%20send%20you%20a%20gift%20card%21" target="_blank" rel="noopener" class="whatsapp-btn w-full py-3 rounded-lg text-white font-semibold flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp"></i>Via WhatsApp</a>
+          <button class="w-full py-3 rounded-lg font-semibold flex items-center justify-center gap-2 glass border transition hover:opacity-80" style="border-color: var(--border-subtle)"><i class="fa-solid fa-credit-card" style="color: rgb(var(--accent))"></i>Bank Transfer</button>
+          <button class="w-full py-3 rounded-lg font-semibold flex items-center justify-center gap-2 glass border transition hover:opacity-80" style="border-color: var(--border-subtle)"><i class="fa-brands fa-paypal text-blue-400"></i>PayPal</button>
+        </div>
+        <p class="text-[11px] text-center mt-4" style="color: var(--text-faint)">Every gift, no matter how small, means the world </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast glass-strong rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl">
+    <div id="toastIcon" class="w-9 h-9 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-emerald-400"></i></div>
+    <div class="min-w-0 flex-1">
+      <p id="toastTitle" class="text-sm font-semibold">Success</p>
+      <p id="toastMsg" class="text-xs truncate" style="color: var(--text-muted)">Operation completed</p>
+    </div>
+  </div>
+
+  <!-- External JavaScript -->
+  <script defer src="script.js"></script>
+</body>
+</html>
